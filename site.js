@@ -10,12 +10,12 @@
     set(calm); seen.observe(film);
     hold.addEventListener('click',()=>{ const held=!film.dataset.held; set(held); held ? film.pause() : film.play(); });
   }
-  const intro=document.querySelector('#intro');
-  if(intro)
+  // Films with sound start only when asked.
+  for(const box of document.querySelectorAll('.film'))
   {
-    const box=intro.parentElement;
-    box.querySelector('.play').addEventListener('click',()=>{ intro.currentTime=0; intro.play(); box.classList.add('on'); });
-    intro.addEventListener('ended',()=>{ box.classList.remove('on'); intro.load(); });
+    const clip=box.querySelector('video');
+    box.querySelector('.play').addEventListener('click',()=>{ clip.currentTime=0; clip.controls=true; clip.play(); clip.focus(); box.classList.add('on'); });
+    clip.addEventListener('ended',()=>{ box.classList.remove('on'); clip.controls=false; clip.load(); });
   }
   const tabs=[...document.querySelectorAll('[data-hero]')];
   if(tabs.length)
