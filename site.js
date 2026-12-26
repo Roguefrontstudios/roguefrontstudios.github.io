@@ -17,6 +17,16 @@
     box.querySelector('.play').addEventListener('click',()=>{ clip.currentTime=0; clip.controls=true; clip.play(); clip.focus(); box.classList.add('on'); });
     clip.addEventListener('ended',()=>{ box.classList.remove('on'); clip.controls=false; clip.load(); });
   }
+  // The island clock fades through its pictures, one on top of the next.
+  for(const clock of document.querySelectorAll('.clock'))
+  {
+    const dial=clock.querySelector('input'), skies=[...clock.querySelectorAll('.sky img')], hours=[...clock.querySelectorAll('.hours button')]; let glide=0;
+    const turn=at=>{ skies.forEach((sky,i)=>{ sky.style.opacity=i?Math.min(1,Math.max(0,at-i+1)):1; }); const near=Math.round(at); hours.forEach((h,i)=>h.classList.toggle('on',i===near)); dial.setAttribute('aria-valuetext',hours[near].textContent); };
+    dial.addEventListener('input',()=>{ cancelAnimationFrame(glide); turn(+dial.value); });
+    hours.forEach((h,i)=>h.addEventListener('click',()=>{ cancelAnimationFrame(glide); const from=+dial.value, began=performance.now(), span=calm?1:500+450*Math.abs(i-from);
+      const step=now=>{ const k=Math.min(1,Math.max(0,(now-began)/span)), at=from+(i-from)*k*k*(3-2*k); dial.value=at; turn(at); if(k<1) glide=requestAnimationFrame(step); }; glide=requestAnimationFrame(step); }));
+    turn(+dial.value);
+  }
   const tabs=[...document.querySelectorAll('[data-hero]')];
   if(tabs.length)
   {
