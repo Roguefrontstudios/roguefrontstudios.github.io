@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paws Before Dawn: play the small demo</title>
+<meta name="description" content="Play five minutes of Paws Before Dawn in your browser: glide down, find something good and catch the ferry before dawn.">
+<meta name="theme-color" content="#1d1735"><link rel="icon" href="/favicon.png">
+<meta property="og:title" content="Paws Before Dawn: play the small demo"><meta property="og:description" content="Five minutes on the island, right in your browser. You need a computer with a mouse."><meta property="og:type" content="website"><meta property="og:url" content="https://roguefrontstudios.github.io/paws-before-dawn/demo/"><meta property="og:image" content="https://roguefrontstudios.github.io/paws-before-dawn/demo/cover.jpg"><meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--ink:#1d1735;--cream:#fff1d6;--gold:#ffd15e;--coral:#d9584f;--teal:#1f7f84;font-family:ui-rounded,"SF Pro Rounded","Nunito","Trebuchet MS",system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--ink);color:var(--cream);overflow:hidden}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 24px 32px;background:linear-gradient(to top,rgba(29,23,53,.94) 0,rgba(29,23,53,.72) 34%,rgba(29,23,53,0) 62%),url(cover.jpg) top center/cover;transition:opacity .5s;overflow:auto}
+#start.gone{opacity:0;pointer-events:none}
+.in{width:min(880px,100%)}
+h1{position:absolute;left:-999em}
+.lead{font-size:20px;margin:0 0 18px;line-height:1.45;max-width:62ch}
+.go{display:flex;gap:18px;align-items:center;min-height:56px;margin-bottom:24px;flex-wrap:wrap}
+button,.btn{font:inherit;font-weight:700;font-size:20px;color:var(--cream);background:var(--coral);border:0;border-radius:16px;padding:14px 34px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{filter:brightness(1.1)}button:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button.quiet{background:none;padding:14px 6px;font-size:17px;text-decoration:underline;text-underline-offset:4px}
+#load{flex:1;min-width:240px}#bar{height:14px;border-radius:7px;background:rgba(255,241,214,.18);overflow:hidden}#fill{height:100%;width:0;background:var(--gold);border-radius:7px;transition:width .25s}#says{margin:8px 0 0;font-size:16px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px 22px;margin:0;font-size:16px}dl div{display:flex;gap:10px;align-items:baseline}dt{color:var(--gold);font-weight:700;min-width:64px}dd{margin:0}
+.small{font-size:15px;opacity:.86;margin:18px 0 0}
+#end{position:fixed;left:24px;bottom:24px;transform:translateX(-120%);width:min(360px,34vw);background:rgba(29,23,53,.95);border:2px solid rgba(255,209,94,.55);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:16px;align-items:stretch;text-align:center;transition:transform .5s cubic-bezier(.2,.9,.3,1);visibility:hidden}
+#end.on{transform:none;visibility:visible}#end p{margin:0;font-size:17px;line-height:1.4}#end b{color:var(--gold)}#end .btn{flex:none;background:var(--teal);font-size:18px;padding:13px 24px}
+[hidden]{display:none!important}
+@media (max-width:640px){.lead{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>
+// Many shots at once would be louder than a speaker can play, and crackle. Everything goes through one limiter first.
+{ const connect = AudioNode.prototype.connect, caps = new WeakMap(); AudioNode.prototype.connect = function (to, ...rest) { if (!(to instanceof AudioDestinationNode)) return connect.call(this, to, ...rest); let c = caps.get(to); if (!c) { c = new DynamicsCompressorNode(to.context, { threshold: -10, knee: 4, ratio: 20, attack: .001, release: .09 }); const g = new GainNode(to.context, { gain: .72 }); connect.call(c, g); connect.call(g, to); caps.set(to, c); } return connect.call(this, c, ...rest); }; }
+// A browser may refuse to hold the mouse, for example right after Escape. That is no error: the next click asks again.
+addEventListener('unhandledrejection', e => { const r = e.reason || {}; if (/pointer ?lock|exited the lock/i.test((r.message || '') + (r.stack || '')) || r.name === 'WrongDocumentError') { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+</script>
+</head>
+<body>
+<canvas id="game" tabindex="-1" aria-label="Paws Before Dawn"></canvas>
+<main id="start"><div class="in">
+  <h1>Paws Before Dawn: the small demo</h1>
+  <p class="lead" id="lead">Glide down to the island, find something good and catch the ferry before dawn. One match takes five minutes, and the computer plays the other animals.</p>
+  <div class="go" id="go"><div id="load"><div id="bar" role="progressbar" aria-label="Loading"><div id="fill"></div></div><p id="says">Loading the island (52 MB)</p></div><button id="play" hidden>Play</button><button id="full" class="quiet" hidden>Play full screen</button></div>
+  <dl id="keys">
+    <div><dt>Mouse</dt><dd>look and aim</dd></div><div><dt>Left click</dt><dd>shoot</dd></div><div><dt>Right click</dt><dd>use the sight</dd></div><div><dt>Wheel</dt><dd>other gun</dd></div>
+    <div><dt>W A S D</dt><dd>walk</dd></div><div><dt>Space</dt><dd>jump, fold the leaf</dd></div><div><dt>Shift</dt><dd>roll</dd></div><div><dt>E</dt><dd>pick up, open</dd></div>
+    <div><dt>R</dt><dd>reload</dd></div><div><dt>G, H</dt><dd>grenade, smoke</dd></div><div><dt>C</dt><dd>heal</dd></div><div><dt>Tab</dt><dd>backpack</dd></div>
+  </dl>
+  <p class="small" id="note">Escape frees the mouse, and a click takes you back into the game. What you bring home is kept in this browser only.</p>
+</div></main>
+<aside id="end" aria-live="polite"><p><b>That was the small demo.</b> The whole game has the big island, up to 40 animals and longer matches.</p><a class="btn" id="more" target="_blank" rel="noopener"></a></aside>
+<script>
+// Where the button at the end leads. Change it here once people can sign up.
+const MORE = { url: 'https://roguefrontstudios.github.io/paws-before-dawn/', says: 'See the whole game' };
+const $ = id => document.getElementById(id), canvas = $('game'); $('more').href = MORE.url; $('more').textContent = MORE.says;
+let there = false, loaded = false;
+window.Paws = {
+  ready() { there = true; open(); },
+  play() { $('end').classList.remove('on'); },
+  end() { setTimeout(() => $('end').classList.add('on'), 1500); }
+};
+function open() { if (!there || !loaded) return; $('load').hidden = true; $('play').hidden = false; $('full').hidden = !document.documentElement.requestFullscreen; $('play').focus(); }
+function begin(full) { if (full) document.documentElement.requestFullscreen().catch(() => {}); $('start').classList.add('gone'); $('start').inert = true; canvas.focus(); }
+$('play').onclick = () => begin(false); $('full').onclick = () => begin(true);
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+function no(text, link) { $('lead').textContent = text; $('go').innerHTML = link ? '<a class="btn" href="https://youtu.be/51ouyHt5Z8E">Watch the trailer</a>' : ''; $('keys').hidden = $('note').hidden = true; }
+const touch = matchMedia('(pointer:coarse)').matches && !matchMedia('(any-pointer:fine)').matches, gl = document.createElement('canvas').getContext('webgl2');
+if (touch) no('This small demo needs a mouse and a keyboard. Open this page on a computer to play, or have a look at the island first.', true);
+else if (!gl) no('Your browser cannot show this game. A new version of Chrome, Edge, Firefox or Safari can.', true);
+else {
+  // never more points than a full HD picture has, so that ordinary laptops keep up
+  const config = { dataUrl: 'Build/Demo.data.unityweb', frameworkUrl: 'Build/Demo.framework.js.unityweb', codeUrl: 'Build/Demo.wasm.unityweb', streamingAssetsUrl: 'StreamingAssets', companyName: "Paws Before Dawn", productName: "Paws Before Dawn", productVersion: "0.1.0", autoSyncPersistentDataPath: true, devicePixelRatio: Math.min(devicePixelRatio || 1, Math.sqrt(2.1e6 / (innerWidth * innerHeight))),
+    showBanner(text, kind) { if (kind === 'error') no('Something went wrong while loading. Please load the page again.', false); console.warn(text); } };
+  const s = document.createElement('script'); s.src = 'Build/Demo.loader.js';
+  s.onload = () => createUnityInstance(canvas, config, p => { $('fill').style.width = Math.round(p * 100) + '%'; $('says').textContent = p < .9 ? 'Loading the island (52 MB): ' + Math.round(p * 100) + '%' : 'Nearly there'; }).then((unityInstance) => { loaded = true; window.unity = unityInstance; open(); }).catch(e => { console.error(e); no('Something went wrong while loading. Please load the page again.', false); });
+  s.onerror = () => no('The game could not be loaded. Please load the page again.', false); document.body.appendChild(s);
+}
+</script>
+</body>
+</html>
