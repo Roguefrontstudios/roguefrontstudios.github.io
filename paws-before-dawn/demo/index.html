@@ -26,6 +26,7 @@ dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px
 #end.on{transform:none;visibility:visible}#end p{margin:0;font-size:17px;line-height:1.4}#end b{color:var(--gold)}#end .btn{flex:none;background:var(--teal);font-size:18px;padding:13px 24px}
 [hidden]{display:none!important}
 @media (max-width:640px){.lead{font-size:18px}}
+@media (max-aspect-ratio:1/1){#start{justify-content:flex-start;padding-top:62vw;background-size:cover,100% auto;background-repeat:no-repeat;background-position:0 0,top center;background-image:linear-gradient(to top,var(--ink) 0,var(--ink) calc(100% - 62vw),rgba(29,23,53,0) calc(100% - 44vw)),url(cover.jpg)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <script>
